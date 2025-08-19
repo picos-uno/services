@@ -1,0 +1,75 @@
+# Compiled service binaries (found in directories)
+api-gateway/api-gateway
+system-service/system-service
+display-server/display-server
+
+# General binaries and build artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go specific
+vendor/
+*.mod.sum.backup
+go.work
+go.work.sum
+
+# Database files (found: display.db, system.db)
+*.db
+*.sqlite
+*.sqlite3
+display-server/display.db
+system-service/data/system.db
+
+# Data directories
+system-service/data/
+display-server/data/
+display-server/build/
+
+# Log files
+*.log
+logs/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE specific files
+.idea/
+*.swp
+*.swo
+*~
+.vscode/
+*.iml
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Docker volumes (if mounted locally)
+volumes/
+
+# Temporary files
+*.tmp
+tmp/
+temp/
+
+# Coverage reports
+*.cover
+*.coverage
+coverage.html
+coverage.out
+
+# Debug files
+debug
+debug.test
+*.pprof
+
+# Configuration overrides (local development)
+*.local.yaml
+*.local.yml
+config.local.yaml

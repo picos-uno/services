@@ -1,0 +1,19 @@
+services:
+  display-server:
+    build: .
+    ports:
+      - "6001:6001"
+    environment:
+      - SERVER_PORT=6001
+      - LOG_LEVEL=info
+      - REMOTE_ENDPOINT=ws://localhost:8888/api/ws
+      - API_KEY=display-001
+      - DATABASE_PATH=/app/data/display.db
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:6001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  system-service:
+    build:
+      context: ./system-service
+      dockerfile: Dockerfile
+    container_name: picos-system-service
+    ports:
+      - "8090:8090"
+    environment:
+      - PORT=8090
+    volumes:
+      - ./system-service/data:/app/data
+    networks:
+      - picos-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8090/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: picos-api-gateway
+    ports:
+      - "8890:8890"
+    environment:
+      - PORT=8890
+    volumes:
+      - ./api-gateway/config.docker.yaml:/app/config.yaml
+      - ./api-gateway/public:/app/public
+    networks:
+      - picos-network
+    depends_on:
+      system-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8890/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  display-server:
+    build:
+      context: ./display-server
+      dockerfile: Dockerfile
+    container_name: picos-display-server
+    ports:
+      - "6001:6001"
+    environment:
+      - PORT=6001
+    volumes:
+      - ./display-server/data:/app/data
+      - ../picos-shell-example/src:/app/apps/shell:ro
+    networks:
+      - picos-network
+    user: root
+    entrypoint: >
+      sh -c "
+        mkdir -p /app/apps &&
+        chown picos:picos /app/apps &&
+        echo 'shell' > /app/apps/.active &&
+        chown picos:picos /app/apps/.active &&
+        su -s /bin/sh picos -c '/app/display-server'
+      "
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:6001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+networks:
+  picos-network:
+    driver: bridge
+    name: picos-network
+
+volumes:
+  system-data:
+  display-data:
+  management-data:
